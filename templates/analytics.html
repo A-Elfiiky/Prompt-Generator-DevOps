@@ -1,0 +1,619 @@
+{% extends "base.html" %}
+
+{% block title %}Enhanced Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>📊 Enhanced Analytics Dashboard</h1>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="refreshAnalytics()">
+                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                    </button>
+                    <button class="btn btn-info" onclick="exportAnalytics()">
+                        <i class="bi bi-download"></i> Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 id="total-prompts">-</h4>
+                            <p class="mb-0">Total Prompts</p>
+                        </div>
+                        <div class="h1 opacity-50">
+                            <i class="bi bi-file-text"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 id="avg-rating">-</h4>
+                            <p class="mb-0">Average Rating</p>
+                        </div>
+                        <div class="h1 opacity-50">
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 id="total-usage">-</h4>
+                            <p class="mb-0">Total Usage</p>
+                        </div>
+                        <div class="h1 opacity-50">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 id="github-status">-</h4>
+                            <p class="mb-0">GitHub Sync</p>
+                        </div>
+                        <div class="h1 opacity-50">
+                            <i class="bi bi-github"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts and Analytics -->
+    <div class="row mb-4">
+        <!-- Tool Distribution -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Tool Usage Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="toolChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complexity Distribution -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Complexity Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="complexityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Usage Trends -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Usage Trends (Last 30 Days)</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="usageChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Performing Prompts -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Top Performing Prompts</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Use Case</th>
+                                    <th>Tool</th>
+                                    <th>Rating</th>
+                                    <th>Usage Count</th>
+                                    <th>Complexity</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-prompts-table">
+                                <!-- Dynamic content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div id="recent-activity" class="timeline">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GitHub Integration Panel -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">GitHub Integration</h5>
+                        <button class="btn btn-sm btn-primary" onclick="syncWithGitHub()">
+                            <i class="bi bi-cloud-upload"></i> Sync Now
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Connection Status</h6>
+                            <div id="github-connection-status" class="mb-3">
+                                <span class="badge bg-secondary">Checking...</span>
+                            </div>
+                            
+                            <h6>Recent Commits</h6>
+                            <div id="github-commits" class="list-group">
+                                <!-- Dynamic content -->
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Sync Configuration</h6>
+                            <div class="mb-3">
+                                <label for="commit-message" class="form-label">Commit Message</label>
+                                <input type="text" class="form-control" id="commit-message" 
+                                       value="Update prompts from DevOps Platform">
+                            </div>
+                            <button class="btn btn-success" onclick="performGitHubSync()">
+                                <i class="bi bi-upload"></i> Upload Prompts to GitHub
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Templates Section -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">Enhanced Excel Templates</h5>
+                        <button class="btn btn-sm btn-success" onclick="generateEnhancedTemplates()">
+                            <i class="bi bi-file-earmark-excel"></i> Generate All Templates
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="card border-primary">
+                                <div class="card-body">
+                                    <i class="bi bi-tools h1 text-primary"></i>
+                                    <h6>Terraform</h6>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="generateTemplate('terraform')">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="card border-success">
+                                <div class="card-body">
+                                    <i class="bi bi-gear h1 text-success"></i>
+                                    <h6>Ansible</h6>
+                                    <button class="btn btn-sm btn-outline-success" onclick="generateTemplate('ansible')">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="card border-info">
+                                <div class="card-body">
+                                    <i class="bi bi-building h1 text-info"></i>
+                                    <h6>Jenkins</h6>
+                                    <button class="btn btn-sm btn-outline-info" onclick="generateTemplate('jenkins')">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="card border-warning">
+                                <div class="card-body">
+                                    <i class="bi bi-cloud h1 text-warning"></i>
+                                    <h6>AWS</h6>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="generateTemplate('aws')">
+                                        Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 mb-0">Processing...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let analytics = {};
+let charts = {};
+
+// Initialize the dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    loadAnalytics();
+    checkGitHubStatus();
+});
+
+async function loadAnalytics() {
+    try {
+        const response = await fetch('/api/analytics');
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            analytics = data.data;
+            updateOverviewCards();
+            createCharts();
+            updateTopPromptsTable();
+            updateRecentActivity();
+        } else {
+            showAlert('Error loading analytics: ' + data.message, 'danger');
+        }
+    } catch (error) {
+        console.error('Error loading analytics:', error);
+        showAlert('Error loading analytics', 'danger');
+    }
+}
+
+function updateOverviewCards() {
+    document.getElementById('total-prompts').textContent = analytics.overview?.total_prompts || 0;
+    document.getElementById('avg-rating').textContent = (analytics.quality_metrics?.average_rating || 0).toFixed(1);
+    document.getElementById('total-usage').textContent = analytics.overview?.total_usage || 0;
+}
+
+function createCharts() {
+    // Tool Distribution Chart
+    if (analytics.tool_analytics) {
+        const toolCtx = document.getElementById('toolChart').getContext('2d');
+        charts.toolChart = new Chart(toolCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(analytics.tool_analytics),
+                datasets: [{
+                    data: Object.values(analytics.tool_analytics).map(tool => tool.count),
+                    backgroundColor: ['#007bff', '#28a745', '#17a2b8', '#ffc107']
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    // Complexity Distribution Chart
+    if (analytics.complexity_analytics) {
+        const complexityCtx = document.getElementById('complexityChart').getContext('2d');
+        charts.complexityChart = new Chart(complexityCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(analytics.complexity_analytics),
+                datasets: [{
+                    label: 'Number of Prompts',
+                    data: Object.values(analytics.complexity_analytics),
+                    backgroundColor: ['#28a745', '#ffc107', '#dc3545']
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Usage Trends Chart
+    if (analytics.usage_trends) {
+        const usageCtx = document.getElementById('usageChart').getContext('2d');
+        charts.usageChart = new Chart(usageCtx, {
+            type: 'line',
+            data: {
+                labels: analytics.usage_trends.dates || [],
+                datasets: [{
+                    label: 'Daily Usage',
+                    data: analytics.usage_trends.usage || [],
+                    borderColor: '#007bff',
+                    backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+}
+
+function updateTopPromptsTable() {
+    const tableBody = document.getElementById('top-prompts-table');
+    const topPrompts = analytics.top_performing || [];
+    
+    tableBody.innerHTML = topPrompts.map(prompt => `
+        <tr>
+            <td>${prompt.use_case}</td>
+            <td><span class="badge bg-primary">${prompt.tool}</span></td>
+            <td>
+                <div class="d-flex align-items-center">
+                    <span class="me-2">${prompt.rating}</span>
+                    <div class="rating-stars">
+                        ${'★'.repeat(Math.floor(prompt.rating))}${'☆'.repeat(5 - Math.floor(prompt.rating))}
+                    </div>
+                </div>
+            </td>
+            <td>${prompt.usage_count || 0}</td>
+            <td><span class="badge bg-${getComplexityColor(prompt.complexity)}">${prompt.complexity}</span></td>
+        </tr>
+    `).join('');
+}
+
+function updateRecentActivity() {
+    const activityDiv = document.getElementById('recent-activity');
+    const recentActivity = analytics.recent_activity || [];
+    
+    activityDiv.innerHTML = recentActivity.map(activity => `
+        <div class="activity-item mb-3">
+            <div class="d-flex justify-content-between">
+                <strong>${activity.action}</strong>
+                <small class="text-muted">${activity.timestamp}</small>
+            </div>
+            <div class="text-muted">${activity.details}</div>
+        </div>
+    `).join('');
+}
+
+async function checkGitHubStatus() {
+    try {
+        const response = await fetch('/api/github/status');
+        const data = await response.json();
+        
+        const statusDiv = document.getElementById('github-connection-status');
+        const statusBadge = document.getElementById('github-status');
+        
+        if (data.status === 'success') {
+            statusDiv.innerHTML = '<span class="badge bg-success">Connected</span>';
+            statusBadge.textContent = 'Connected';
+            loadGitHubCommits();
+        } else if (data.status === 'not_configured') {
+            statusDiv.innerHTML = '<span class="badge bg-warning">Not Configured</span>';
+            statusBadge.textContent = 'Not Setup';
+        } else {
+            statusDiv.innerHTML = '<span class="badge bg-danger">Error</span>';
+            statusBadge.textContent = 'Error';
+        }
+    } catch (error) {
+        console.error('Error checking GitHub status:', error);
+    }
+}
+
+async function loadGitHubCommits() {
+    try {
+        const response = await fetch('/api/github/commits');
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            const commitsDiv = document.getElementById('github-commits');
+            commitsDiv.innerHTML = data.commits.map(commit => `
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">${commit.message}</h6>
+                        <small>${commit.date}</small>
+                    </div>
+                    <small>by ${commit.author}</small>
+                </div>
+            `).join('');
+        }
+    } catch (error) {
+        console.error('Error loading GitHub commits:', error);
+    }
+}
+
+async function performGitHubSync() {
+    const commitMessage = document.getElementById('commit-message').value;
+    showLoading();
+    
+    try {
+        const response = await fetch('/api/github/sync', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ commit_message: commitMessage })
+        });
+        
+        const data = await response.json();
+        hideLoading();
+        
+        if (data.status === 'success') {
+            showAlert('Successfully synced with GitHub!', 'success');
+            loadGitHubCommits();
+        } else {
+            showAlert('Sync failed: ' + data.message, 'danger');
+        }
+    } catch (error) {
+        hideLoading();
+        showAlert('Sync failed: ' + error.message, 'danger');
+    }
+}
+
+async function generateTemplate(tool) {
+    showLoading();
+    
+    try {
+        const response = await fetch('/api/enhanced-templates/export', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ tool: tool })
+        });
+        
+        const data = await response.json();
+        hideLoading();
+        
+        if (data.status === 'success') {
+            showAlert(`Enhanced ${tool} template generated successfully!`, 'success');
+        } else {
+            showAlert('Template generation failed: ' + data.message, 'danger');
+        }
+    } catch (error) {
+        hideLoading();
+        showAlert('Template generation failed: ' + error.message, 'danger');
+    }
+}
+
+async function generateEnhancedTemplates() {
+    showLoading();
+    
+    try {
+        const response = await fetch('/api/enhanced-templates/export', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ tool: 'all' })
+        });
+        
+        const data = await response.json();
+        hideLoading();
+        
+        if (data.status === 'success') {
+            showAlert('All enhanced templates generated successfully!', 'success');
+        } else {
+            showAlert('Template generation failed: ' + data.message, 'danger');
+        }
+    } catch (error) {
+        hideLoading();
+        showAlert('Template generation failed: ' + error.message, 'danger');
+    }
+}
+
+function refreshAnalytics() {
+    loadAnalytics();
+    checkGitHubStatus();
+}
+
+function exportAnalytics() {
+    const dataStr = JSON.stringify(analytics, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'analytics-' + new Date().toISOString().split('T')[0] + '.json';
+    a.click();
+}
+
+function getComplexityColor(complexity) {
+    switch (complexity?.toLowerCase()) {
+        case 'beginner': return 'success';
+        case 'intermediate': return 'warning';
+        case 'expert': return 'danger';
+        default: return 'secondary';
+    }
+}
+
+function showLoading() {
+    const modal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    modal.show();
+}
+
+function hideLoading() {
+    const modal = bootstrap.Modal.getInstance(document.getElementById('loadingModal'));
+    if (modal) modal.hide();
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+</script>
+{% endblock %}

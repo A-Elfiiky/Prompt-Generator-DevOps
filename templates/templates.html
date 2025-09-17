@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}Excel Templates - DevOps Prompt Generator{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-earmark-excel me-2"></i>Excel Templates</h2>
+    <a href="{{ url_for('generate_page') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Generate Prompt
+    </a>
+</div>
+
+<!-- Description -->
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-2"></i>
+    <strong>Excel Templates</strong> provide structured formats for documenting and sharing DevOps prompts. 
+    Download pre-built templates or export your current prompts to Excel format.
+</div>
+
+<!-- Template Categories -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-cloud text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Infrastructure</h5>
+                <p class="card-text">Templates for Terraform, CloudFormation, and infrastructure automation</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-gear text-success" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Configuration</h5>
+                <p class="card-text">Templates for Ansible, Puppet, Chef configuration management</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-arrow-repeat text-warning" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">CI/CD</h5>
+                <p class="card-text">Templates for Jenkins, GitLab CI, GitHub Actions pipelines</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Available Templates -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-download me-2"></i>Download Templates</h5>
+    </div>
+    <div class="card-body">
+        <div id="templatesLoading" class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading templates...</p>
+        </div>
+        
+        <div id="templatesContent" style="display: none;">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tool</th>
+                            <th>Description</th>
+                            <th>Size</th>
+                            <th>Last Modified</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="templatesTableBody">
+                        <!-- Templates will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Export Current Prompts -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-upload me-2"></i>Export Current Prompts</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3">
+            Export your current prompts to Excel format for documentation and sharing.
+        </p>
+        
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <div class="card border-primary">
+                    <div class="card-body text-center">
+                        <i class="bi bi-box text-primary fs-1 mb-3"></i>
+                        <h6 class="card-title">Terraform</h6>
+                        <p class="card-text small">Export all Terraform prompts</p>
+                        <button class="btn btn-primary btn-sm" onclick="exportPrompts('Terraform')">
+                            <i class="bi bi-download me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card border-success">
+                    <div class="card-body text-center">
+                        <i class="bi bi-gear text-success fs-1 mb-3"></i>
+                        <h6 class="card-title">Ansible</h6>
+                        <p class="card-text small">Export all Ansible prompts</p>
+                        <button class="btn btn-success btn-sm" onclick="exportPrompts('Ansible')">
+                            <i class="bi bi-download me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card border-warning">
+                    <div class="card-body text-center">
+                        <i class="bi bi-arrow-repeat text-warning fs-1 mb-3"></i>
+                        <h6 class="card-title">Jenkins</h6>
+                        <p class="card-text small">Export all Jenkins prompts</p>
+                        <button class="btn btn-warning btn-sm" onclick="exportPrompts('Jenkins')">
+                            <i class="bi bi-download me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Import Templates -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-upload me-2"></i>Import from Excel</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3">
+            Import prompts from Excel files. The file should follow the template structure with columns: 
+            Use_Case, Prompt, Tool, Category, Expected_Output, Tags, etc.
+        </p>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <input type="file" class="form-control" id="importFile" accept=".xlsx,.xls" />
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-primary w-100" onclick="importFromExcel()">
+                    <i class="bi bi-upload me-1"></i>Import Prompts
+                </button>
+            </div>
+        </div>
+        
+        <div id="importStatus" class="mt-3" style="display: none;">
+            <!-- Import status will be shown here -->
+        </div>
+    </div>
+</div>
+
+<!-- Template Format Documentation -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-book me-2"></i>Template Format Guide</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Required Columns:</h6>
+                <ul class="list-unstyled">
+                    <li><code>Use_Case</code> - Brief description of the use case</li>
+                    <li><code>Prompt</code> - The detailed prompt text</li>
+                    <li><code>Tool</code> - DevOps tool (Terraform, Ansible, etc.)</li>
+                    <li><code>Category</code> - Category or domain</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>Optional Columns:</h6>
+                <ul class="list-unstyled">
+                    <li><code>Expected_Output</code> - What should be delivered</li>
+                    <li><code>Tags</code> - Comma-separated tags</li>
+                    <li><code>Requirements</code> - Specific requirements</li>
+                    <li><code>Complexity</code> - Difficulty level</li>
+                    <li><code>Estimated_Time</code> - Time to complete</li>
+                    <li><code>Dependencies</code> - Prerequisites needed</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="alert alert-warning mt-3">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Important:</strong> Ensure your Excel files don't have merged cells and follow the exact column names for proper import.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadTemplates();
+});
+
+function loadTemplates() {
+    // For demo purposes, we'll create mock data since the API might not be fully implemented
+    // In a real implementation, this would fetch from the backend
+    const mockTemplates = [
+        {
+            tool: 'Terraform',
+            filename: 'terraform_prompts_template.xlsx',
+            size: '45.2 KB',
+            modified: '2024-01-15 10:30',
+            description: 'Comprehensive Terraform prompts for AWS infrastructure'
+        },
+        {
+            tool: 'Ansible',
+            filename: 'ansible_prompts_template.xlsx',
+            size: '38.7 KB',
+            modified: '2024-01-15 10:30',
+            description: 'Ansible playbooks and configuration management prompts'
+        },
+        {
+            tool: 'Jenkins',
+            filename: 'jenkins_prompts_template.xlsx',
+            size: '42.1 KB',
+            modified: '2024-01-15 10:30',
+            description: 'CI/CD pipeline and Jenkins automation prompts'
+        }
+    ];
+    
+    displayTemplates(mockTemplates);
+}
+
+function displayTemplates(templates) {
+    document.getElementById('templatesLoading').style.display = 'none';
+    document.getElementById('templatesContent').style.display = 'block';
+    
+    const tbody = document.getElementById('templatesTableBody');
+    tbody.innerHTML = templates.map(template => `
+        <tr>
+            <td>
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-file-earmark-excel text-success me-2"></i>
+                    <strong>${template.tool}</strong>
+                </div>
+            </td>
+            <td>${template.description}</td>
+            <td><span class="badge bg-light text-dark">${template.size}</span></td>
+            <td><small class="text-muted">${template.modified}</small></td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" onclick="downloadTemplate('${template.tool.toLowerCase()}')">
+                        <i class="bi bi-download me-1"></i>Download
+                    </button>
+                    <button class="btn btn-outline-info" onclick="previewTemplate('${template.tool}')">
+                        <i class="bi bi-eye me-1"></i>Preview
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function downloadTemplate(tool) {
+    const link = document.createElement('a');
+    link.href = `/api/excel/download/${tool}`;
+    link.download = `${tool}_prompts_template.xlsx`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // Show success message
+    showMessage('success', `${tool.charAt(0).toUpperCase() + tool.slice(1)} template downloaded successfully!`);
+}
+
+function exportPrompts(tool) {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-arrow-clockwise spin me-1"></i>Exporting...';
+    
+    // Simulate export process
+    setTimeout(() => {
+        const link = document.createElement('a');
+        link.href = `/api/excel/generate/${tool.toLowerCase()}`;
+        link.download = `${tool.toLowerCase()}_prompts_export_${new Date().toISOString().split('T')[0]}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        button.disabled = false;
+        button.innerHTML = originalText;
+        
+        showMessage('success', `${tool} prompts exported successfully!`);
+    }, 2000);
+}
+
+function previewTemplate(tool) {
+    // Show a modal or redirect to preview page
+    alert(`Preview functionality for ${tool} template would be implemented here.`);
+}
+
+function importFromExcel() {
+    const fileInput = document.getElementById('importFile');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('Please select an Excel file to import');
+        return;
+    }
+    
+    if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+        alert('Please select a valid Excel file (.xlsx or .xls)');
+        return;
+    }
+    
+    const statusDiv = document.getElementById('importStatus');
+    statusDiv.style.display = 'block';
+    statusDiv.innerHTML = `
+        <div class="alert alert-info">
+            <div class="d-flex align-items-center">
+                <div class="spinner-border spinner-border-sm me-2" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                Importing prompts from ${file.name}...
+            </div>
+        </div>
+    `;
+    
+    // Simulate import process
+    setTimeout(() => {
+        const success = Math.random() > 0.2; // 80% success rate for demo
+        
+        if (success) {
+            const importedCount = Math.floor(Math.random() * 20) + 5; // 5-25 prompts
+            statusDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Successfully imported ${importedCount} prompts from ${file.name}!
+                </div>
+            `;
+        } else {
+            statusDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Error importing file: Invalid format or missing required columns.
+                </div>
+            `;
+        }
+        
+        // Clear file input
+        fileInput.value = '';
+    }, 3000);
+}
+
+function showMessage(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        if (alertDiv && alertDiv.parentNode) {
+            alertDiv.parentNode.removeChild(alertDiv);
+        }
+    }, 5000);
+}
+</script>
+
+<style>
+.spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

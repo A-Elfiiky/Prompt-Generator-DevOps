@@ -1,0 +1,11 @@
+version: '3.8'
+services:
+  web:
+    build: .
+    container_name: devops_prompt_platform
+    ports:
+      - "5000:5000"
+    environment:
+      - PYTHONPATH=/app
+      - SECRET_KEY=dev-secret-key-for-docker
+    restart: unless-stopped

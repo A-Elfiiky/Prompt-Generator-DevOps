@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Prompt - DevOps Prompt Generator{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-plus-circle me-2"></i>Generate New Prompt</h2>
+            <a href="{{ url_for('browse_prompts') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Browse
+            </a>
+        </div>
+
+        <!-- Generation Form -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-gear me-2"></i>Prompt Configuration</h5>
+            </div>
+            <div class="card-body">
+                <form id="generateForm">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="tool" class="form-label">DevOps Tool *</label>
+                            <select class="form-select" id="tool" required>
+                                <option value="">Select a tool...</option>
+                                {% for tool in tools %}
+                                <option value="{{ tool }}">{{ tool }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <select class="form-select" id="category">
+                                <option value="General">General</option>
+                                <option value="Compute">Compute</option>
+                                <option value="Networking">Networking</option>
+                                <option value="Database">Database</option>
+                                <option value="Storage">Storage</option>
+                                <option value="Security">Security</option>
+                                <option value="Monitoring">Monitoring</option>
+                                <option value="CI/CD">CI/CD</option>
+                                <option value="Containerization">Containerization</option>
+                                <option value="Infrastructure">Infrastructure</option>
+                                <option value="Web Services">Web Services</option>
+                                <option value="Serverless">Serverless</option>
+                                <option value="Deployment">Deployment</option>
+                                <option value="Testing">Testing</option>
+                                <option value="Mobile">Mobile</option>
+                                <option value="Microservices">Microservices</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="useCase" class="form-label">Use Case Description *</label>
+                        <input type="text" class="form-control" id="useCase" required 
+                               placeholder="e.g., 'EC2 Auto Scaling with Load Balancer' or 'Database Backup Automation'">
+                        <div class="form-text">Describe the specific scenario you want to create a prompt for</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="context" class="form-label">Additional Context</label>
+                        <textarea class="form-control" id="context" rows="3" 
+                                  placeholder="Provide any additional context, constraints, or specific requirements..."></textarea>
+                        <div class="form-text">Optional: Add context about your environment, constraints, or specific needs</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Requirements (Optional)</label>
+                        <div id="requirementsContainer">
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control requirement-input" 
+                                       placeholder="e.g., 'Must use variables for configuration'">
+                                <button class="btn btn-outline-danger" type="button" onclick="removeRequirement(this)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="addRequirement()">
+                            <i class="bi bi-plus me-1"></i>Add Requirement
+                        </button>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" id="generateBtn">
+                            <i class="bi bi-lightning-charge me-1"></i>Generate Prompt
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Reset
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Generated Result -->
+        <div class="card mt-4" id="resultCard" style="display: none;">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-check-circle text-success me-2"></i>Generated Prompt</h5>
+                <div>
+                    <button class="btn btn-outline-primary btn-sm me-2" onclick="copyResult()">
+                        <i class="bi bi-clipboard me-1"></i>Copy
+                    </button>
+                    <button class="btn btn-outline-success btn-sm" onclick="savePrompt()">
+                        <i class="bi bi-save me-1"></i>Save
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="generatedResult">
+                    <!-- Generated prompt will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="card mt-4" id="loadingCard" style="display: none;">
+            <div class="card-body text-center">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Generating your prompt...</h5>
+                <p class="text-muted">Our AI is crafting a comprehensive prompt based on your requirements.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Quick Examples -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-lightbulb me-2"></i>Quick Examples</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="#" class="list-group-item list-group-item-action" 
+                       onclick="fillExample('terraform', 'S3 bucket with lifecycle policies', 'Storage', 'Create an S3 bucket with versioning, encryption, and automated lifecycle management')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">S3 Lifecycle Management</h6>
+                            <small class="text-muted">Terraform</small>
+                        </div>
+                        <p class="mb-1">S3 bucket with lifecycle policies</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action"
+                       onclick="fillExample('ansible', 'Web server deployment with SSL', 'Web Services', 'Deploy Apache web server with SSL certificates and security hardening')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Web Server Deployment</h6>
+                            <small class="text-muted">Ansible</small>
+                        </div>
+                        <p class="mb-1">Web server deployment with SSL</p>
+                    </a>
+                    <a href="#" class="list-group-item list-group-item-action"
+                       onclick="fillExample('jenkins', 'Docker multi-stage CI/CD pipeline', 'CI/CD', 'Build, test, and deploy containerized application with multiple environments')">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Docker CI/CD Pipeline</h6>
+                            <small class="text-muted">Jenkins</small>
+                        </div>
+                        <p class="mb-1">Docker multi-stage CI/CD pipeline</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Tips for Better Prompts</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Be specific about your use case
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Include technical requirements
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Mention any constraints or preferences
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Specify the target environment
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check-circle text-success me-2"></i>
+                        Add context about your skill level
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tool Information -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-tools me-2"></i>Supported Tools</h5>
+            </div>
+            <div class="card-body">
+                <div class="accordion accordion-flush" id="toolAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#terraform-info">
+                                Terraform
+                            </button>
+                        </h2>
+                        <div id="terraform-info" class="accordion-collapse collapse" data-bs-parent="#toolAccordion">
+                            <div class="accordion-body">
+                                Infrastructure as Code for AWS, Azure, GCP and more. Great for provisioning resources, modules, and state management.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ansible-info">
+                                Ansible
+                            </button>
+                        </h2>
+                        <div id="ansible-info" class="accordion-collapse collapse" data-bs-parent="#toolAccordion">
+                            <div class="accordion-body">
+                                Configuration management and application deployment. Perfect for server setup, software installation, and automation.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#jenkins-info">
+                                Jenkins
+                            </button>
+                        </h2>
+                        <div id="jenkins-info" class="accordion-collapse collapse" data-bs-parent="#toolAccordion">
+                            <div class="accordion-body">
+                                CI/CD automation server. Ideal for build pipelines, testing automation, and deployment workflows.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let generatedPromptData = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Add initial requirement input
+    // addRequirement();
+    
+    // Form submission
+    document.getElementById('generateForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        generatePrompt();
+    });
+});
+
+function addRequirement() {
+    const container = document.getElementById('requirementsContainer');
+    const div = document.createElement('div');
+    div.className = 'input-group mb-2';
+    div.innerHTML = `
+        <input type="text" class="form-control requirement-input" 
+               placeholder="e.g., 'Must use variables for configuration'">
+        <button class="btn btn-outline-danger" type="button" onclick="removeRequirement(this)">
+            <i class="bi bi-trash"></i>
+        </button>
+    `;
+    container.appendChild(div);
+}
+
+function removeRequirement(button) {
+    button.parentElement.remove();
+}
+
+function fillExample(tool, useCase, category, context) {
+    document.getElementById('tool').value = tool;
+    document.getElementById('useCase').value = useCase;
+    document.getElementById('category').value = category;
+    document.getElementById('context').value = context;
+}
+
+function resetForm() {
+    document.getElementById('generateForm').reset();
+    document.getElementById('requirementsContainer').innerHTML = '';
+    document.getElementById('resultCard').style.display = 'none';
+    addRequirement();
+}
+
+function generatePrompt() {
+    const formData = {
+        tool: document.getElementById('tool').value,
+        use_case: document.getElementById('useCase').value,
+        category: document.getElementById('category').value,
+        context: document.getElementById('context').value,
+        requirements: Array.from(document.querySelectorAll('.requirement-input'))
+            .map(input => input.value.trim())
+            .filter(req => req.length > 0)
+    };
+
+    // Validate required fields
+    if (!formData.tool || !formData.use_case) {
+        alert('Please fill in all required fields');
+        return;
+    }
+
+    // Show loading state
+    document.getElementById('loadingCard').style.display = 'block';
+    document.getElementById('resultCard').style.display = 'none';
+    document.getElementById('generateBtn').disabled = true;
+
+    // Make API call
+    fetch('/api/prompts/generate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('loadingCard').style.display = 'none';
+        document.getElementById('generateBtn').disabled = false;
+
+        if (data.error) {
+            alert('Error generating prompt: ' + data.error);
+            return;
+        }
+
+        generatedPromptData = data;
+        displayGeneratedPrompt(data);
+    })
+    .catch(error => {
+        document.getElementById('loadingCard').style.display = 'none';
+        document.getElementById('generateBtn').disabled = false;
+        console.error('Error:', error);
+        alert('Error generating prompt. Please try again.');
+    });
+}
+
+function displayGeneratedPrompt(promptData) {
+    const resultDiv = document.getElementById('generatedResult');
+    resultDiv.innerHTML = `
+        <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="mb-0">Use Case: ${promptData.use_case}</h6>
+                <div>
+                    <span class="badge bg-primary">${promptData.tool}</span>
+                    <span class="badge bg-secondary">${promptData.category}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Generated Prompt:</h6>
+            <div class="p-3 bg-light rounded border" style="white-space: pre-wrap;" id="promptText">${promptData.prompt}</div>
+        </div>
+        
+        <div class="mb-3">
+            <h6>Expected Output:</h6>
+            <p class="text-muted">${promptData.expected_output}</p>
+        </div>
+        
+        ${promptData.requirements && promptData.requirements.length > 0 ? `
+        <div class="mb-3">
+            <h6>Requirements:</h6>
+            <ul>
+                ${promptData.requirements.map(req => `<li>${req}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+        
+        ${promptData.context ? `
+        <div class="mb-3">
+            <h6>Context:</h6>
+            <p class="text-muted">${promptData.context}</p>
+        </div>
+        ` : ''}
+        
+        <div class="mb-3">
+            <h6>Tags:</h6>
+            <div>
+                ${promptData.tags.map(tag => `<span class="badge bg-light text-dark me-1">${tag}</span>`).join('')}
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <small class="text-muted">Generated: ${new Date(promptData.created_date).toLocaleString()}</small>
+            </div>
+            <div class="col-md-6 text-end">
+                <small class="text-muted">Version: ${promptData.version}</small>
+            </div>
+        </div>
+    `;
+
+    document.getElementById('resultCard').style.display = 'block';
+    
+    // Scroll to result
+    document.getElementById('resultCard').scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'start' 
+    });
+}
+
+function copyResult() {
+    if (generatedPromptData) {
+        navigator.clipboard.writeText(generatedPromptData.prompt).then(() => {
+            const btn = event.target.closest('button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check me-1"></i>Copied!';
+            btn.classList.add('btn-success');
+            btn.classList.remove('btn-outline-primary');
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.classList.add('btn-outline-primary');
+                btn.classList.remove('btn-success');
+            }, 2000);
+        }).catch(err => {
+            console.error('Failed to copy text: ', err);
+            alert('Failed to copy to clipboard');
+        });
+    }
+}
+
+function savePrompt() {
+    if (generatedPromptData) {
+        // The prompt is already saved when generated, so we just show a success message
+        const btn = event.target.closest('button');
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check me-1"></i>Saved!';
+        btn.classList.add('btn-success');
+        btn.classList.remove('btn-outline-success');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.classList.add('btn-outline-success');
+            btn.classList.remove('btn-success');
+        }, 2000);
+        
+        // Option to redirect to browse page
+        setTimeout(() => {
+            if (confirm('Prompt saved successfully! Would you like to view it in the browse page?')) {
+                window.location.href = "{{ url_for('browse_prompts') }}";
+            }
+        }, 2500);
+    }
+}
+</script>
+{% endblock %}

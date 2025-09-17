@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DevOps Prompt Generator{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Hero Section -->
+        <div class="card bg-gradient-primary text-white mb-4">
+            <div class="card-body">
+                <h1 class="card-title">
+                    <i class="bi bi-robot me-2"></i>DevOps Prompt Generator
+                </h1>
+                <p class="card-text lead">
+                    Generate comprehensive, use-case-specific prompts for AWS and DevOps tools powered by AI.
+                    Streamline your infrastructure automation with intelligent prompt generation.
+                </p>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('generate_page') }}" class="btn btn-light">
+                        <i class="bi bi-plus-circle me-1"></i>Generate New Prompt
+                    </a>
+                    <a href="{{ url_for('browse_prompts') }}" class="btn btn-outline-light">
+                        <i class="bi bi-search me-1"></i>Browse Existing
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="bi bi-lightning-charge text-primary fs-1 mb-3"></i>
+                        <h5 class="card-title">Quick Generate</h5>
+                        <p class="card-text">Generate prompts instantly with our AI-powered system</p>
+                        <a href="{{ url_for('generate_page') }}" class="btn btn-primary">Start Now</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="bi bi-collection text-success fs-1 mb-3"></i>
+                        <h5 class="card-title">Browse Library</h5>
+                        <p class="card-text">Explore our comprehensive collection of DevOps prompts</p>
+                        <a href="{{ url_for('browse_prompts') }}" class="btn btn-success">Browse</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="bi bi-file-earmark-excel text-warning fs-1 mb-3"></i>
+                        <h5 class="card-title">Excel Templates</h5>
+                        <p class="card-text">Download structured Excel templates for documentation</p>
+                        <a href="{{ url_for('templates_page') }}" class="btn btn-warning">Download</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-star me-2"></i>Platform Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                AI-powered prompt generation
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Comprehensive tool coverage (Terraform, Ansible, Jenkins)
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Excel-based documentation
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Version control and history
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                User feedback and ratings
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                Search and filtering capabilities
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Platform Statistics -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Platform Stats</h5>
+            </div>
+            <div class="card-body">
+                <div id="stats-loading" class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading statistics...</p>
+                </div>
+                <div id="stats-content" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Total Prompts</span>
+                        <span class="badge bg-primary" id="total-prompts">0</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Supported Tools</span>
+                        <span class="badge bg-success" id="tools-count">0</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Categories</span>
+                        <span class="badge bg-info" id="categories-count">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Prompts -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-clock me-2"></i>Recent Prompts</h5>
+            </div>
+            <div class="card-body">
+                <div id="recent-prompts-loading" class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <div id="recent-prompts-content" style="display: none;">
+                    <!-- Recent prompts will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-link me-2"></i>Quick Links</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/api/excel/download/terraform" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-download me-1"></i>Terraform Template
+                    </a>
+                    <a href="/api/excel/download/ansible" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-download me-1"></i>Ansible Template
+                    </a>
+                    <a href="/api/excel/download/jenkins" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-download me-1"></i>Jenkins Template
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Load dashboard data
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardStats();
+});
+
+function loadDashboardStats() {
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            // Update statistics
+            document.getElementById('total-prompts').textContent = data.total_prompts;
+            document.getElementById('tools-count').textContent = data.tools_count;
+            document.getElementById('categories-count').textContent = data.categories_count;
+            
+            // Hide loading and show content
+            document.getElementById('stats-loading').style.display = 'none';
+            document.getElementById('stats-content').style.display = 'block';
+            
+            // Load recent prompts
+            loadRecentPrompts(data.recent_prompts);
+        })
+        .catch(error => {
+            console.error('Error loading stats:', error);
+            document.getElementById('stats-loading').innerHTML = '<p class="text-danger">Error loading stats</p>';
+        });
+}
+
+function loadRecentPrompts(prompts) {
+    const container = document.getElementById('recent-prompts-content');
+    
+    if (prompts.length === 0) {
+        container.innerHTML = '<p class="text-muted">No recent prompts</p>';
+    } else {
+        container.innerHTML = prompts.map(prompt => `
+            <div class="border-bottom mb-2 pb-2">
+                <h6 class="mb-1">${prompt.use_case}</h6>
+                <small class="text-muted">
+                    <span class="badge bg-secondary">${prompt.tool}</span>
+                    <span class="badge bg-light text-dark">${prompt.category}</span>
+                </small>
+            </div>
+        `).join('');
+    }
+    
+    document.getElementById('recent-prompts-loading').style.display = 'none';
+    container.style.display = 'block';
+}
+</script>
+{% endblock %}

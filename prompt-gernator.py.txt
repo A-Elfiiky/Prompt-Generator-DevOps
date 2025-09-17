@@ -1,0 +1,32 @@
+import pandas as pd
+
+df = pd.read_excel("terraform_resources.xlsx")
+prompt_folder = os.path.expanduser("~/.vscode-user-prompts/terraform")  # Adjust as needed
+os.makedirs(prompt_folder, exist_ok=True)
+for _, row in df.iterrows():
+     filename = os.path.join(prompt_folder, f"{row['Resource_Type']}.md")
+    with open(filename, "w") as f:
+        f.write(f"# Prompt: Create {row['Resource_Type']} module\n\n")
+        f.write(f"Generate a reusable Terraform module to provision `{row['Resource_Type']}`.\n\n")
+        if row['Use_Variable'] == "YES":
+            f.write(f"- Use variables: {row['Variable_Names']}\n")
+        if row['Dynamic_Count'] == "YES":
+            f.write(f"- Allow dynamic count/for_each\n")
+        if row['Add_to_Output'] == "YES":
+            f.write(f"- Add outputs for key values\n")
+        if row['Depends_On']:
+            f.write(f"- Add dependency on: {row['Depends_On']}\n")
+        if row['Use_Remote_State'] == "YES":
+            f.write("- Use remote state if applicable\n")
+        if row['Modularize_Code'] == "YES":
+            f.write(f"- Place in module path: `{row['File_Structure']}`\n")
+        if row['Avoid_Hard_Coding'] == "YES":
+            f.write("- Avoid hard-coded values\n")
+        if row['Use_Workspaces'] == "YES":
+            f.write("- Support Terraform workspaces\n")
+        if row['Use_Loops_Conditionals'] == "YES":
+            f.write("- Use loops or conditionals\n")
+        if row['Tag_Resources'] == "YES":
+            f.write("- Tag resources with standard map\n")
+        if row['Other Requirement']:
+            f.write(f"- Other notes: {row['Other Requirement']}\n")
